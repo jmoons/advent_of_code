@@ -10,6 +10,10 @@ unless File.exist?( input_file )
   exit
 end
 
+
+NUMBER_OF_MOST_USED_IDS = 3
+NUMBER_OF_LEAST_USED_IDS = 3
+
 input_ids = []
 
 File.foreach( input_file ) do | input_file_line |
@@ -20,13 +24,10 @@ File.foreach( input_file ) do | input_file_line |
   input_ids << input_file_line.to_i
 end
 
-sorted = input_ids.tally.sort_by{ |_k, v| v }
+sorted_ids_increasing_order = input_ids.tally.sort_by{ |_k, v| v }.to_h.keys
 
-max = sorted.pop(3)
-min = sorted.shift(3)
+max = sorted_ids_increasing_order.reverse[(0...NUMBER_OF_MOST_USED_IDS)].reduce(:*)
+min = sorted_ids_increasing_order[(0...NUMBER_OF_LEAST_USED_IDS)].reduce(:*)
 
-max_output = max[0][0] * max[1][0] * max[2][0]
-min_output = min[0][0] * min[1][0] * min[2][0]
-
-puts "Max Output: #{max_output}"
-puts "Min Output: #{min_output}"
+puts "Max Output: #{max}"
+puts "Min Output: #{min}"
