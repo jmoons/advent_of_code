@@ -20,8 +20,13 @@ File.foreach( input_file ) do | input_file_line |
   input_ids << input_file_line.to_i
 end
 
-sorted = input_ids.tally.sort_by{ |_k, v| v }.pop(3)
+sorted = input_ids.tally.sort_by{ |_k, v| v }
 
-output = sorted[0][0] * sorted[1][0] * sorted[2][0]
+max = sorted.pop(3)
+min = sorted.shift(3)
 
-puts "Output: #{output}"
+max_output = max[0][0] * max[1][0] * max[2][0]
+min_output = min[0][0] * min[1][0] * min[2][0]
+
+puts "Max Output: #{max_output}"
+puts "Min Output: #{min_output}"
