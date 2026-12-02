@@ -35,7 +35,10 @@ COLOR_TO_NUMERIC_VALUE_DICTIONARY = {
 INITIAL_POSITION = "r"
 MAXIMUM_DISTANCE = COLOR_TO_NUMERIC_VALUE_DICTIONARY.values.max
 
+MAXIMUM_DISTANCE_ORDER = ["r", "v", "b", "g", "y", "o"]
+
 part_1_travel_distance = 0
+part_2_travel_distance = 0
 
 def calculate_distance_for_route(route)
 
@@ -63,15 +66,27 @@ end
 
 File.foreach( input_file ) do | input_file_line |
 
-  # Get the route from the input file for part 1
+  # Get the route from the input file
   input_file_line = input_file_line.chomp.split('')
   next unless input_file_line.length > 0
 
   part_1_travel_distance = calculate_distance_for_route(input_file_line)
 
   # Get a tally of each character's presence in the line for part 2
-  # tallied_colors = input_file_line.chomp.split('').tally
+  tallied_colors = input_file_line.tally
+
+  maximum_distance_route = []
+  MAXIMUM_DISTANCE_ORDER.each do |segment|
+    
+    # Skip this segment if our tally does not contain this particular letter
+    next unless tallied_colors.key?(segment)
+    # Add the tally count number of segments to our route
+    maximum_distance_route.concat(Array.new(tallied_colors[segment], segment))
+  end
+
+  part_2_travel_distance = calculate_distance_for_route(maximum_distance_route)
 
 end
 
-puts "Total Travel Distance: #{part_1_travel_distance}"
+puts "Part 1 Total Travel Distance: #{part_1_travel_distance}"
+puts "Part 2 Total Travel Distance: #{part_2_travel_distance}"
