@@ -35,11 +35,14 @@ COLOR_TO_NUMERIC_VALUE_DICTIONARY = {
 INITIAL_POSITION = "r"
 MAXIMUM_DISTANCE = COLOR_TO_NUMERIC_VALUE_DICTIONARY.values.max
 
-starting_position_numeric = COLOR_TO_NUMERIC_VALUE_DICTIONARY[INITIAL_POSITION]
-total_travel_distance = 0
+part_1_travel_distance = 0
 
-File.foreach( input_file ) do | input_file_line |
-  input_file_line.chomp.each_char do |next_position_color|
+def calculate_distance_for_route(route)
+
+  starting_position_numeric = COLOR_TO_NUMERIC_VALUE_DICTIONARY[INITIAL_POSITION]
+  total_travel_distance = 0
+
+  route.each do |next_position_color|
 
     # Look up the numeric value of the next position
     next_position_numeric = COLOR_TO_NUMERIC_VALUE_DICTIONARY[next_position_color.downcase]
@@ -53,6 +56,22 @@ File.foreach( input_file ) do | input_file_line |
     # Update to our new starting position for the next cycle
     starting_position_numeric = next_position_numeric
   end
+
+  total_travel_distance
+
 end
 
-puts "Total Travel Distance: #{total_travel_distance}"
+File.foreach( input_file ) do | input_file_line |
+
+  # Get the route from the input file for part 1
+  input_file_line = input_file_line.chomp.split('')
+  next unless input_file_line.length > 0
+
+  part_1_travel_distance = calculate_distance_for_route(input_file_line)
+
+  # Get a tally of each character's presence in the line for part 2
+  # tallied_colors = input_file_line.chomp.split('').tally
+
+end
+
+puts "Total Travel Distance: #{part_1_travel_distance}"
