@@ -31,3 +31,9 @@ min = sorted_ids_increasing_order[(0...NUMBER_OF_LEAST_USED_IDS)].reduce(:*)
 
 puts "Max Output: #{max}"
 puts "Min Output: #{min}"
+
+max2 = input_ids.tally.max_by(NUMBER_OF_MOST_USED_IDS) {|_k, v| v}.to_h.keys.reduce(:*)
+min2 = input_ids.tally.min_by(NUMBER_OF_LEAST_USED_IDS) {|_k, v| v}.to_h.keys.reduce(:*)
+
+puts "Max2 Output: #{max2}"
+puts "Min2 Output: #{min2}"
