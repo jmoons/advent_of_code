@@ -7,6 +7,7 @@
 
 # One approach:
 # For each tree coordinate, calculate the necessary three remaining coordinates to form a square
+# This will need to check for increasingly larger squares
 # and check for the calculated coordinates existence in the array of tree coordinates.
 # [0,0] => [1,0], [0,1], [1,1]
 
