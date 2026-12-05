@@ -18,6 +18,8 @@
 # for existance in array of tree coordinates
 # If there is no 'next' tree in the row, then move on to the next row
 
+require 'benchmark'
+
 input_file = ARGV[0]
 
 unless input_file
@@ -38,26 +40,52 @@ max_y_zero_index = 0
 
 File.foreach(input_file).with_index do | input_file_line, line_index |
   input_file_line.chomp.split('').each_with_index do |input_character, character_index|
-  	tree_coordinates << [character_index, line_index] if input_character == TREE_CHARACTER
-  	max_x_zero_index = character_index if max_x_zero_index < character_index
+    tree_coordinates << [character_index, line_index] if input_character == TREE_CHARACTER
+    max_x_zero_index = character_index if max_x_zero_index < character_index
   end
 
   max_y_zero_index = line_index if max_y_zero_index < line_index
 end
 
+# Brute force approach
+elapsed_time_1 = Benchmark.realtime do 
+  total_tree_square_count = 0
+  tree_coordinates.each do | tree_location |
+    (1..[max_x_zero_index,max_y_zero_index].max).each do |iteration|
 
-total_tree_square_count = 0
-tree_coordinates.each do | tree_location |
-	(1..[max_x_zero_index,max_y_zero_index].max).each do |iteration|
+      potential_right = [ (tree_location[0] + iteration), tree_location[1] ]
+      potential_down = [ tree_location[0], (tree_location[1] + iteration) ]
+      potential_corner = [ (tree_location[0] + iteration), (tree_location[1] + iteration) ]
 
-		potential_right = [ (tree_location[0] + iteration), tree_location[1] ]
-		potential_down = [ tree_location[0], (tree_location[1] + iteration) ]
-		potential_corner = [ (tree_location[0] + iteration), (tree_location[1] + iteration) ]
-
-		total_tree_square_count += 1 if tree_coordinates.member?(potential_right) &&
-										tree_coordinates.member?(potential_down) &&
-										tree_coordinates.member?(potential_corner)
-	end
+      total_tree_square_count += 1 if tree_coordinates.member?(potential_right) &&
+                      tree_coordinates.member?(potential_down) &&
+                      tree_coordinates.member?(potential_corner)
+    end
+  end
+  puts "TotalTreeSquareCount: #{total_tree_square_count}" 
 end
+puts "Elapsed Time 1: #{elapsed_time_1.round(3)}"
 
-puts "TotalTreeSquareCount: #{total_tree_square_count}"
+# Alternate, non-brute force approach
+elapsed_time_2 = Benchmark.realtime do
+  total_tree_square_count = 0
+  tree_coordinates.each_with_index do | tree_location, location_index |
+
+    # Get all the trees that are *remaining* in 'this' row
+    next_trees_in_row = tree_coordinates[(location_index+1)..].select{|tree| tree[1] == tree_location[1] }
+
+    # Test all the trees in our row, derive the distance of each from our initial tree
+    # and check for the existance of the remaining two corners
+    next_trees_in_row.each do |potential_right|
+      tree_offset = potential_right[0] - tree_location[0]
+      potential_down = [ tree_location[0], (tree_location[1] + tree_offset) ]
+      potential_corner = [ (tree_location[0] + tree_offset), (tree_location[1] + tree_offset) ]
+
+      total_tree_square_count += 1 if tree_coordinates.member?(potential_down) &&
+                                      tree_coordinates.member?(potential_corner)
+    end
+  end
+
+  puts "TotalTreeSquareCount: #{total_tree_square_count}"
+end
+puts "Elapsed Time 2: #{elapsed_time_2.round(3)}"
